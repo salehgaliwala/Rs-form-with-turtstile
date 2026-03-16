@@ -318,6 +318,51 @@ class RSFormProValidations
         $iban = new RSFormIBAN($value);
         return $iban->validate();
     }
+
+	public static function turnstile($value, $extra = null, $data = null)
+	{
+		$app = JFactory::getApplication();
+		$token = $app->input->get('cf-turnstile-response', '', 'string');
+
+		if (empty($token)) {
+			return false;
+		}
+
+		$secretKey = ''; // Optional fallback secret key, or fetched from DB
+		if (JPluginHelper::isEnabled('system', 'rsformturnstile')) {
+			$plugin = JPluginHelper::getPlugin('system', 'rsformturnstile');
+			$params = new JRegistry($plugin->params);
+			$secretKey = $params->get('secret_key', '');
+		}
+
+		if (empty($secretKey)) {
+			// Without secret key, cannot validate
+			return false;
+		}
+
+		$verifyUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+		try {
+			$http = JHttpFactory::getHttp();
+			$response = $http->post($verifyUrl, array(
+				'secret' => $secretKey,
+				'response' => $token,
+				'remoteip' => $app->input->server->get('REMOTE_ADDR')
+			));
+
+			if ($response->code == 200) {
+				$body = json_decode($response->body);
+				if ($body && $body->success) {
+					return true;
+				}
+			}
+		} catch (Exception $e) {
+			// On exception, fail validation for security
+			return false;
+		}
+
+		return false;
+	}
 	
 	protected static function luhn($value) {
 		$sum = 0;

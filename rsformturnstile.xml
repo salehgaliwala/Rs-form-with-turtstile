@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="3.0" type="plugin" group="system" method="upgrade">
+    <name>System - RSForm! Pro Cloudflare Turnstile</name>
+    <author>Senior Joomla Developer</author>
+    <creationDate>March 2026</creationDate>
+    <copyright>Copyright (C) 2026</copyright>
+    <license>GPL2</license>
+    <authorEmail>admin@example.com</authorEmail>
+    <authorUrl>www.example.com</authorUrl>
+    <version>1.0.0</version>
+    <description>Integrates Cloudflare Turnstile with RSForm! Pro forms.</description>
+    <files>
+        <filename plugin="rsformturnstile">rsformturnstile.php</filename>
+    </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="site_key" type="text" label="Site Key" description="Your Cloudflare Turnstile Site Key" required="true" size="40" />
+                <field name="secret_key" type="text" label="Secret Key" description="Your Cloudflare Turnstile Secret Key" required="true" size="40" />
+                <field name="theme" type="list" default="auto" label="Theme" description="The widget theme.">
+                    <option value="auto">Auto</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>
